@@ -115,7 +115,7 @@ footer a{color:var(--or2)}footer .cr{margin-top:10px;padding-top:10px;border-top
 <button class="wa" onclick="order()">Place Order</button><button class="wa" style="background:var(--bd);color:var(--tx);margin-top:8px" onclick="order(true)">📋 Copy Order</button><textarea id="ot" readonly style="display:none;width:100%;height:110px;margin-top:8px;border:1px solid var(--bd);border-radius:6px;padding:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:12px"></textarea></div></div>
 
 <div id="adm"><div class="ab"><h2><span>⚙️ Admin Panel</span><button onclick="openAdm(false)">✕</button></h2>
-<div style="font-size:12px;color:var(--mut);margin-bottom:6px">Admin · <a href="#" onclick="logout();return false" style="color:var(--or)">Log out</a></div>
+<div style="font-size:12px;color:var(--mut);margin-bottom:6px">Admin · <a href="#" onclick="chpw();return false" style="color:var(--or)">Change password</a> · <a href="#" onclick="logout();return false" style="color:var(--or)">Log out</a></div>
 <h3>Website Settings</h3>
 <div class="af" oninput="readS()" onchange="readS()">
 <div class="w"><label>Shop name</label><input id="sn"></div>
@@ -290,13 +290,14 @@ async function decTok(pw){var o=JSON.parse(localStorage.getItem("gh_enc")),k=awa
 async function login(){var old=localStorage.getItem("gh_token");if(old){sessionStorage.setItem("gh_token",old);localStorage.removeItem("gh_token")}
 if(sessionStorage.getItem("gh_token")&&localStorage.getItem("gh_enc")){openAdm(true);return}
 if(!sessionStorage.getItem("gh_token")&&localStorage.getItem("gh_enc")){var pw=prompt("Admin password:");if(!pw)return;
-try{sessionStorage.setItem("gh_token",await decTok(pw))}catch(e){alert("Wrong password");return}$("adb").style.display="inline-block";openAdm(true);return}
+try{sessionStorage.setItem("gh_token",await decTok(pw))}catch(e){if(confirm("Wrong password. Forgot it? Tap OK to reset it using your GitHub token.")){localStorage.removeItem("gh_enc");login()}return}$("adb").style.display="inline-block";openAdm(true);return}
 if(!sessionStorage.getItem("gh_token")){var hn=location.hostname.split(".")[0],p=location.pathname.split("/")[1]||"",d=localStorage.getItem("gh_repo")||(p&&p.indexOf(".")<0?hn+"/"+p:hn+"/"+hn+".github.io");
 var rp=prompt("GitHub repository (username/repo):",d);if(!rp)return;var tk=prompt("Paste your GitHub token (only this first time):");if(!tk)return;
 localStorage.setItem("gh_repo",rp.trim());sessionStorage.setItem("gh_token",tk.trim())}
 var np=prompt("Choose an admin password for this phone (at least 4 characters). Next time you only need this password:");
 if(np&&np.length>=4){try{await encTok(sessionStorage.getItem("gh_token"),np)}catch(e){alert("Could not save password")}}
 $("adb").style.display="inline-block";openAdm(true)}
+async function chpw(){var tk=sessionStorage.getItem("gh_token");if(!tk){alert("Please log in first.");return}var np=prompt("New admin password (at least 4 characters):");if(!np||np.length<4)return;try{await encTok(tk,np);alert("Password changed ✅")}catch(e){alert("Could not change password")}}
 function logout(){sessionStorage.removeItem("gh_token");$("adb").style.display="none";openAdm(false)}
 function restore(){if(!localStorage.getItem("gh_enc")&&!sessionStorage.getItem("gh_token"))return;$("adb").style.display="inline-block";
 try{var dr=JSON.parse(localStorage.getItem("alvi_draft")||"null");if(dr&&dr.products){D=dr.products;S=Object.assign(S,dr.s);if(dr.cats)C=dr.cats;applyS();render();upd();$("adb").textContent="\u2699\ufe0f Admin (draft)"}}catch(x){}
